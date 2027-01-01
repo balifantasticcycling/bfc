@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Jost } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
@@ -8,11 +8,11 @@ import { SITE_DESCRIPTION, SITE_URL } from "@/lib/siteData";
 
 export const dynamic = "force-dynamic";
 
-const poppins = Poppins({
+const jost = Jost({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-poppins",
+  variable: "--font-jost",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -50,9 +50,9 @@ export default async function RootLayout({
   const settings = await getSiteSettings();
 
   return (
-    <html lang="en" className={poppins.variable}>
+    <html lang="en" className={jost.variable}>
       <body
-        className={`${poppins.className} font-sans antialiased bg-white text-black flex flex-col min-h-screen`}
+        className="font-sans antialiased bg-white text-black flex flex-col min-h-screen"
       >
         <Navbar siteName={settings.siteName} logoUrl={settings.logoUrl} />
         {children}

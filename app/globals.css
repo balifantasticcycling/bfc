@@ -5,4 +5,5 @@
 html,
 body {
   overflow-x: hidden;
+  font-family: "Century Gothic", CenturyGothic, AppleGothic, var(--font-jost), sans-serif;
 }
