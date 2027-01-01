@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Jost } from "next/font/google";
+import { Quicksand } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
@@ -8,11 +8,11 @@ import { SITE_DESCRIPTION, SITE_URL } from "@/lib/siteData";
 
 export const dynamic = "force-dynamic";
 
-const jost = Jost({
+const quicksand = Quicksand({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-jost",
+  variable: "--font-quicksand",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -50,9 +50,9 @@ export default async function RootLayout({
   const settings = await getSiteSettings();
 
   return (
-    <html lang="en" className={jost.variable}>
+    <html lang="en" className={quicksand.variable}>
       <body
-        className="font-sans antialiased bg-white text-black flex flex-col min-h-screen"
+        className={`${quicksand.className} font-sans antialiased bg-white text-black flex flex-col min-h-screen`}
       >
         <Navbar siteName={settings.siteName} logoUrl={settings.logoUrl} />
         {children}

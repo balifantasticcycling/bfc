@@ -9,10 +9,13 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: [
-          '"Century Gothic"',
-          "CenturyGothic",
-          "AppleGothic",
-          "var(--font-jost)",
+          "var(--font-quicksand)",
+          "ui-sans-serif",
+          "system-ui",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          '"Segoe UI"',
+          "Roboto",
           "sans-serif",
         ],
       },

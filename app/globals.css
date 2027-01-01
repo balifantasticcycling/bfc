@@ -5,5 +5,5 @@
 html,
 body {
   overflow-x: hidden;
-  font-family: "Century Gothic", CenturyGothic, AppleGothic, var(--font-jost), sans-serif;
+  font-family: var(--font-quicksand), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
