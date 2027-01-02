@@ -1,4 +1,4 @@
-import { list, put } from "@vercel/blob";
+import { get, put } from "@vercel/blob";
 import { promises as fs } from "fs";
 import path from "path";
 import {
@@ -212,19 +212,14 @@ async function readLocalSettings(): Promise<SiteSettings> {
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (isBlobEnabled()) {
     try {
-      const { blobs } = await list({
-        prefix: BLOB_SETTINGS_PATH,
-        limit: 5,
+      const result = await get(BLOB_SETTINGS_PATH, {
+        access: "private",
+        useCache: false,
       });
-      const target = blobs.find((b) => b.pathname === BLOB_SETTINGS_PATH);
-      if (target?.url) {
-        const res = await fetch(`${target.url}?t=${Date.now()}`, {
-          cache: "no-store",
-        });
-        if (res.ok) {
-          const parsed = (await res.json()) as Partial<SiteSettings>;
-          return mergeWithDefaults(parsed);
-        }
+      if (result && result.statusCode === 200 && result.stream) {
+        const text = await new Response(result.stream).text();
+        const parsed = JSON.parse(text) as Partial<SiteSettings>;
+        return mergeWithDefaults(parsed);
       }
     } catch (err) {
       console.error("Failed to read settings from Vercel Blob:", err);
@@ -249,7 +244,7 @@ export async function saveSiteSettings(
 
   if (isBlobEnabled()) {
     await put(BLOB_SETTINGS_PATH, JSON.stringify(merged, null, 2), {
-      access: "public",
+      access: "private",
       contentType: "application/json",
       addRandomSuffix: false,
       allowOverwrite: true,

@@ -86,18 +86,18 @@ export async function POST(request: Request) {
     const filename = `video-${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`;
 
     if (isBlobEnabled()) {
-      const blob = await put(`uploads/${filename}`, buffer, {
-        access: "public",
+      await put(`uploads/${filename}`, buffer, {
+        access: "private",
         contentType: file.type || CONTENT_TYPE_BY_EXT[ext] || "video/mp4",
         addRandomSuffix: false,
       });
 
       return NextResponse.json({
         ok: true,
-        url: blob.url,
+        url: `/api/uploads/${filename}`,
         filename,
         size: file.size,
-        storage: "vercel-blob",
+        storage: "vercel-blob-private",
       });
     }
 
@@ -113,9 +113,10 @@ export async function POST(request: Request) {
       storage: "local",
     });
   } catch (err) {
-    console.error("POST /api/upload-video error:", err);
+    const detail = err instanceof Error ? err.message : String(err);
+    console.error("POST /api/upload-video error:", detail);
     return NextResponse.json(
-      { error: "Gagal mengunggah file video." },
+      { error: `Gagal mengunggah file video: ${detail}` },
       { status: 500 }
     );
   }

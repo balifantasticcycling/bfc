@@ -86,17 +86,17 @@ export async function POST(request: Request) {
     const filename = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`;
 
     if (isBlobEnabled()) {
-      const blob = await put(`uploads/${filename}`, buffer, {
-        access: "public",
+      await put(`uploads/${filename}`, buffer, {
+        access: "private",
         contentType: file.type || CONTENT_TYPE_BY_EXT[ext] || "image/jpeg",
         addRandomSuffix: false,
       });
 
       return NextResponse.json({
         ok: true,
-        url: blob.url,
+        url: `/api/uploads/${filename}`,
         filename,
-        storage: "vercel-blob",
+        storage: "vercel-blob-private",
       });
     }
 
@@ -111,9 +111,10 @@ export async function POST(request: Request) {
       storage: "local",
     });
   } catch (err) {
-    console.error("POST /api/upload error:", err);
+    const detail = err instanceof Error ? err.message : String(err);
+    console.error("POST /api/upload error:", detail);
     return NextResponse.json(
-      { error: "Gagal mengunggah file gambar." },
+      { error: `Gagal mengunggah file gambar: ${detail}` },
       { status: 500 }
     );
   }

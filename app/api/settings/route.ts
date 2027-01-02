@@ -40,9 +40,10 @@ export async function PUT(request: Request) {
     if (err instanceof StorageConfigError) {
       return NextResponse.json({ error: err.message }, { status: 503 });
     }
-    console.error("PUT /api/settings error:", err);
+    const detail = err instanceof Error ? err.message : String(err);
+    console.error("PUT /api/settings error:", detail);
     return NextResponse.json(
-      { error: "Gagal menyimpan pengaturan." },
+      { error: `Gagal menyimpan pengaturan: ${detail}` },
       { status: 500 }
     );
   }
