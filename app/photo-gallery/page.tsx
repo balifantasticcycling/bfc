@@ -90,7 +90,7 @@ export default async function PhotoGalleryPage() {
         </p>
         <VideoShowcase
           whatsappNumber={settings.contact.whatsappNumber}
-          posterUrl={settings.heroSlides[0]?.src || "/background1.jpg"}
+          videoUrl={settings.adventureVideoUrl}
         />
       </section>
 

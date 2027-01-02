@@ -3,7 +3,7 @@ import Image from "next/image";
 import { AosInit } from "@/components/AosInit";
 import { getSiteSettings } from "@/lib/settingsStore";
 import { buildWhatsappBookingUrl } from "@/lib/settingsTypes";
-import { SITE_NAME, SITE_URL, TOUR_PACKAGES } from "@/lib/siteData";
+import { SITE_NAME, SITE_URL } from "@/lib/siteData";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +30,7 @@ const breadcrumbJsonLd = {
 
 export default async function ToursPage() {
   const settings = await getSiteSettings();
+  const { tourPackages, tourDetails } = settings;
 
   return (
     <main className="flex flex-col flex-1 bg-gray-100">
@@ -70,9 +71,9 @@ export default async function ToursPage() {
           Choose Your Package
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {TOUR_PACKAGES.map((pkg, idx) => (
+          {tourPackages.map((pkg, idx) => (
             <div
-              key={pkg.price}
+              key={pkg.id || `${pkg.price}-${idx}`}
               data-aos="fade-up"
               data-aos-delay={100 * idx}
               className="bg-white rounded-lg shadow p-6 flex flex-col justify-between"
@@ -82,7 +83,9 @@ export default async function ToursPage() {
                   {pkg.price}
                 </h3>
                 <p className="text-gray-700 font-medium mb-1">{pkg.area}</p>
-                <p className="text-gray-500 text-sm mb-6">{pkg.minimum}</p>
+                {pkg.minimum && (
+                  <p className="text-gray-500 text-sm mb-6">{pkg.minimum}</p>
+                )}
               </div>
               <a
                 href={buildWhatsappBookingUrl(
@@ -94,7 +97,7 @@ export default async function ToursPage() {
                 rel="noopener noreferrer"
                 className="w-full block text-center bg-gray-800 text-white font-semibold py-2.5 px-4 rounded hover:bg-gray-600 transition duration-300"
               >
-                Book This Package
+                {pkg.ctaLabel || "Book This Package"}
               </a>
             </div>
           ))}
@@ -106,83 +109,34 @@ export default async function ToursPage() {
         <div data-aos="fade-up" className="bg-white rounded-lg shadow p-6 md:p-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Itinerary</h2>
           <ol className="list-decimal list-inside space-y-3 text-gray-700">
-            <li>
-              <span className="font-semibold text-gray-900">Hotel Pickup:</span>{" "}
-              Begin your day with a convenient pickup from your hotel.
-            </li>
-            <li>
-              <span className="font-semibold text-gray-900">
-                Drive to Kintamani:
-              </span>{" "}
-              Our journey starts with a scenic drive to the breathtaking natural
-              views of the Kintamani volcano area.
-            </li>
-            <li>
-              <span className="font-semibold text-gray-900">Start Cycling:</span>{" "}
-              Upon arriving in Kintamani, hop onto your bicycle and begin your
-              downhill ride, all while taking in the natural views of Bali&apos;s
-              landscapes.
-            </li>
-            <li>
-              <span className="font-semibold text-gray-900">
-                Visits to Unique Locations:
-              </span>
-              <ul className="list-disc list-inside ml-6 mt-2 space-y-1.5 text-gray-700">
-                <li>
-                  Local School: Gain insights into Bali&apos;s education system.
-                </li>
-                <li>
-                  Family Compound: Be the guest in a family compound and interact
-                  with residents.
-                </li>
-                <li>
-                  Village Temple: Delve into the spiritual practices and cultural
-                  significance of a traditional Balinese temple.
-                </li>
-                <li>
-                  Rice Fields: Immerse yourself in the lush greenery of Balinese
-                  rice fields and understand the island&apos;s agricultural
-                  system.
-                </li>
-              </ul>
-            </li>
-            <li>
-              <span className="font-semibold text-gray-900">
-                Cultural Immersion:
-              </span>{" "}
-              Throughout the tour, engage with locals, ask questions, and learn
-              about Balinese culture, enriching your overall experience.
-            </li>
-            <li>
-              <span className="font-semibold text-gray-900">
-                Indonesian Lunch:
-              </span>{" "}
-              At the conclusion of the tour, wrap up your journey with a
-              delicious Indonesian meal.
-            </li>
-            <li>
-              <span className="font-semibold text-gray-900">
-                Return Transfers:
-              </span>{" "}
-              We ensure convenient and safe return transfers.
-            </li>
+            {tourDetails.itinerary.map((step, idx) => (
+              <li key={step.id || `it-${idx}`}>
+                <span className="font-semibold text-gray-900">
+                  {step.title}:
+                </span>{" "}
+                {step.description}
+                {step.subItems.length > 0 && (
+                  <ul className="list-disc list-inside ml-6 mt-2 space-y-1.5 text-gray-700">
+                    {step.subItems.map((sub, subIdx) => (
+                      <li key={subIdx}>{sub}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
           </ol>
         </div>
 
         <div data-aos="fade-up" className="bg-white rounded-lg shadow p-6 md:p-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-3">Pickup Time</h2>
-          <p className="text-gray-700">
-            Pickup starts from 7:30 AM to 8:00 AM depending on your location.
-          </p>
+          <p className="text-gray-700">{tourDetails.pickupTime}</p>
         </div>
 
         <div data-aos="fade-up" className="bg-white rounded-lg shadow p-6 md:p-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-3">
             Drop Off Time
           </h2>
-          <p className="text-gray-700">
-            Drop-off is typically between 2:30 PM and 3:00 PM.
-          </p>
+          <p className="text-gray-700">{tourDetails.dropOffTime}</p>
         </div>
 
         <div data-aos="fade-up" className="bg-white rounded-lg shadow p-6 md:p-8">
@@ -190,29 +144,27 @@ export default async function ToursPage() {
             Things to Bring
           </h2>
           <ul className="list-disc list-inside space-y-2 text-gray-700">
-            <li>Comfortable clothing and shoes suitable for cycling.</li>
-            <li>Sunscreen to protect against UV rays.</li>
-            <li>Sunglasses and a hat for extra sun protection.</li>
-            <li>A small backpack for personal belongings.</li>
+            {tourDetails.thingsToBring.map((item, idx) => (
+              <li key={idx}>{item}</li>
+            ))}
           </ul>
         </div>
 
         <div data-aos="fade-up" className="bg-white rounded-lg shadow p-6 md:p-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-3">Inclusions</h2>
           <ul className="list-disc list-inside space-y-2 text-gray-700">
-            <li>Hotel pickup and drop-off.</li>
-            <li>Delicious Indonesian lunch.</li>
-            <li>High-quality bicycles and helmets.</li>
-            <li>Professional tour guide.</li>
+            {tourDetails.inclusions.map((item, idx) => (
+              <li key={idx}>{item}</li>
+            ))}
           </ul>
         </div>
 
         <div data-aos="fade-up" className="bg-white rounded-lg shadow p-6 md:p-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-3">Exclusions</h2>
           <ul className="list-disc list-inside space-y-2 text-gray-700">
-            <li>Personal expenses such as snacks or drinks.</li>
-            <li>Travel insurance (highly recommended).</li>
-            <li>Optional gratuities for guides and drivers.</li>
+            {tourDetails.exclusions.map((item, idx) => (
+              <li key={idx}>{item}</li>
+            ))}
           </ul>
         </div>
 
@@ -221,13 +173,9 @@ export default async function ToursPage() {
             Additional Info
           </h2>
           <ul className="list-disc list-inside space-y-2 text-gray-700">
-            <li>This tour is suitable for all fitness levels.</li>
-            <li>Advance booking is required to secure your spot.</li>
-            <li>
-              We recommend bringing extra cash for souvenirs or additional
-              expenses.
-            </li>
-            <li>Please inform us of any dietary restrictions in advance.</li>
+            {tourDetails.additionalInfo.map((item, idx) => (
+              <li key={idx}>{item}</li>
+            ))}
           </ul>
         </div>
       </section>

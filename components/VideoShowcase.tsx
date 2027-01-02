@@ -5,38 +5,43 @@ import { useEffect, useState } from "react";
 
 type VideoShowcaseProps = {
   whatsappNumber: string;
-  posterUrl?: string;
+  videoUrl?: string | null;
 };
 
-export function VideoShowcase({
-  whatsappNumber,
-  posterUrl = "/background1.jpg",
-}: VideoShowcaseProps) {
-  const [hasVideo, setHasVideo] = useState<boolean | null>(null);
+function withPreviewFragment(src: string): string {
+  return src.includes("#") ? src : `${src}#t=0.1`;
+}
+
+export function VideoShowcase({ whatsappNumber, videoUrl }: VideoShowcaseProps) {
+  const [fallbackHasVideo, setFallbackHasVideo] = useState<boolean>(false);
 
   useEffect(() => {
+    if (videoUrl) return;
     fetch("/videos/video1.mp4", { method: "HEAD" })
-      .then((res) => setHasVideo(res.ok))
-      .catch(() => setHasVideo(false));
-  }, []);
+      .then((res) => setFallbackHasVideo(res.ok))
+      .catch(() => setFallbackHasVideo(false));
+  }, [videoUrl]);
+
+  const activeSrc = videoUrl || (fallbackHasVideo ? "/videos/video1.mp4" : null);
 
   return (
     <div className="flex justify-center">
       <div className="relative w-full max-w-xs md:max-w-md aspect-[9/16] overflow-hidden rounded-lg shadow-lg bg-gray-900">
-        {hasVideo ? (
+        {activeSrc ? (
           <video
+            key={activeSrc}
+            src={withPreviewFragment(activeSrc)}
             controls
             playsInline
-            poster={posterUrl}
+            preload="metadata"
             className="w-full h-full object-cover"
           >
-            <source src="/videos/video1.mp4" type="video/mp4" />
             Your browser does not support the video tag.
           </video>
         ) : (
           <div className="relative w-full h-full">
             <Image
-              src={posterUrl}
+              src="/background1.jpg"
               alt="Bali Fantastic Cycling adventure video preview"
               fill
               unoptimized
@@ -55,11 +60,7 @@ export function VideoShowcase({
               </div>
               <p className="font-bold text-lg mb-2">Bali Cycling Adventure Reel</p>
               <p className="text-sm text-gray-200 mb-4">
-                Add your video file at{" "}
-                <code className="bg-black bg-opacity-50 px-1.5 py-0.5 rounded text-xs">
-                  public/videos/video1.mp4
-                </code>{" "}
-                to enable playback.
+                Upload video melalui halaman Admin (tab Gallery) untuk menampilkan video petualangan Anda di sini.
               </p>
               <a
                 href={`https://wa.me/${whatsappNumber}`}

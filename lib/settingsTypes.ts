@@ -20,10 +20,36 @@ export type GalleryItem = {
   height: number;
 };
 
+export type TourPackageItem = {
+  id: string;
+  price: string;
+  area: string;
+  minimum: string;
+  ctaLabel: string;
+};
+
+export type ItineraryItem = {
+  id: string;
+  title: string;
+  description: string;
+  subItems: string[];
+};
+
+export type TourDetails = {
+  itinerary: ItineraryItem[];
+  pickupTime: string;
+  dropOffTime: string;
+  thingsToBring: string[];
+  inclusions: string[];
+  exclusions: string[];
+  additionalInfo: string[];
+};
+
 export type SiteSettings = {
   siteName: string;
   logoUrl: string | null;
   faviconUrl: string | null;
+  adventureVideoUrl: string | null;
   contact: {
     phoneDisplay: string;
     phoneSchema: string;
@@ -46,12 +72,15 @@ export type SiteSettings = {
   heroSlides: HeroSlide[];
   tourHighlights: HighlightItem[];
   galleryImages: GalleryItem[];
+  tourPackages: TourPackageItem[];
+  tourDetails: TourDetails;
 };
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   siteName: "Bali Fantastic Cycling",
   logoUrl: null,
   faviconUrl: null,
+  adventureVideoUrl: null,
   contact: {
     phoneDisplay: "+62 819 9950 0918",
     phoneSchema: "+62 819 9950-0918",
@@ -195,6 +224,117 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       height: 864,
     },
   ],
+  tourPackages: [
+    {
+      id: "pkg-ubud",
+      price: "550k / pax",
+      area: "Pick up Ubud area",
+      minimum: "Booking minimum 2 persons",
+      ctaLabel: "Book This Package",
+    },
+    {
+      id: "pkg-sanur",
+      price: "600k / pax",
+      area: "Pick up Sanur area",
+      minimum: "Booking minimum 2 persons",
+      ctaLabel: "Book This Package",
+    },
+    {
+      id: "pkg-kuta",
+      price: "650k / pax",
+      area: "Pick up Kuta, Legian, Seminyak",
+      minimum: "Booking minimum 2 persons",
+      ctaLabel: "Book This Package",
+    },
+    {
+      id: "pkg-nusa-dua",
+      price: "750k / pax",
+      area: "Pick up Nusa Dua area",
+      minimum: "Booking minimum 2 persons",
+      ctaLabel: "Book This Package",
+    },
+  ],
+  tourDetails: {
+    itinerary: [
+      {
+        id: "it-1",
+        title: "Hotel Pickup",
+        description: "Begin your day with a convenient pickup from your hotel.",
+        subItems: [],
+      },
+      {
+        id: "it-2",
+        title: "Drive to Kintamani",
+        description:
+          "Our journey starts with a scenic drive to the breathtaking natural views of the Kintamani volcano area.",
+        subItems: [],
+      },
+      {
+        id: "it-3",
+        title: "Start Cycling",
+        description:
+          "Upon arriving in Kintamani, hop onto your bicycle and begin your downhill ride, all while taking in the natural views of Bali's landscapes.",
+        subItems: [],
+      },
+      {
+        id: "it-4",
+        title: "Visits to Unique Locations",
+        description: "",
+        subItems: [
+          "Local School: Gain insights into Bali's education system.",
+          "Family Compound: Be the guest in a family compound and interact with residents.",
+          "Village Temple: Delve into the spiritual practices and cultural significance of a traditional Balinese temple.",
+          "Rice Fields: Immerse yourself in the lush greenery of Balinese rice fields and understand the island's agricultural system.",
+        ],
+      },
+      {
+        id: "it-5",
+        title: "Cultural Immersion",
+        description:
+          "Throughout the tour, engage with locals, ask questions, and learn about Balinese culture, enriching your overall experience.",
+        subItems: [],
+      },
+      {
+        id: "it-6",
+        title: "Indonesian Lunch",
+        description:
+          "At the conclusion of the tour, wrap up your journey with a delicious Indonesian meal.",
+        subItems: [],
+      },
+      {
+        id: "it-7",
+        title: "Return Transfers",
+        description: "We ensure convenient and safe return transfers.",
+        subItems: [],
+      },
+    ],
+    pickupTime:
+      "Pickup starts from 7:30 AM to 8:00 AM depending on your location.",
+    dropOffTime: "Drop-off is typically between 2:30 PM and 3:00 PM.",
+    thingsToBring: [
+      "Comfortable clothing and shoes suitable for cycling.",
+      "Sunscreen to protect against UV rays.",
+      "Sunglasses and a hat for extra sun protection.",
+      "A small backpack for personal belongings.",
+    ],
+    inclusions: [
+      "Hotel pickup and drop-off.",
+      "Delicious Indonesian lunch.",
+      "High-quality bicycles and helmets.",
+      "Professional tour guide.",
+    ],
+    exclusions: [
+      "Personal expenses such as snacks or drinks.",
+      "Travel insurance (highly recommended).",
+      "Optional gratuities for guides and drivers.",
+    ],
+    additionalInfo: [
+      "This tour is suitable for all fitness levels.",
+      "Advance booking is required to secure your spot.",
+      "We recommend bringing extra cash for souvenirs or additional expenses.",
+      "Please inform us of any dietary restrictions in advance.",
+    ],
+  },
 };
 
 export function sanitizeWhatsappNumber(raw: string): string {

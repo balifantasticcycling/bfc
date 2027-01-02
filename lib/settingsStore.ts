@@ -25,6 +25,11 @@ function mergeWithDefaults(partial: Partial<SiteSettings>): SiteSettings {
       typeof partial.faviconUrl === "string" && partial.faviconUrl.trim() !== ""
         ? partial.faviconUrl.trim()
         : null,
+    adventureVideoUrl:
+      typeof partial.adventureVideoUrl === "string" &&
+      partial.adventureVideoUrl.trim() !== ""
+        ? partial.adventureVideoUrl.trim()
+        : null,
     contact: {
       phoneDisplay:
         partial.contact?.phoneDisplay?.trim() ||
@@ -98,6 +103,60 @@ function mergeWithDefaults(partial: Partial<SiteSettings>): SiteSettings {
               typeof g.height === "number" && g.height > 0 ? g.height : 756,
           }))
         : DEFAULT_SITE_SETTINGS.galleryImages,
+    tourPackages:
+      Array.isArray(partial.tourPackages) && partial.tourPackages.length > 0
+        ? partial.tourPackages.map((p, idx) => ({
+            id: p.id || `pkg-${idx + 1}`,
+            price: p.price?.trim() || "0k / pax",
+            area: p.area?.trim() || `Area ${idx + 1}`,
+            minimum: p.minimum?.trim() || "",
+            ctaLabel: p.ctaLabel?.trim() || "Book This Package",
+          }))
+        : DEFAULT_SITE_SETTINGS.tourPackages,
+    tourDetails: {
+      itinerary:
+        Array.isArray(partial.tourDetails?.itinerary) &&
+        partial.tourDetails.itinerary.length > 0
+          ? partial.tourDetails.itinerary.map((it, idx) => ({
+              id: it.id || `it-${idx + 1}`,
+              title: it.title?.trim() || `Step ${idx + 1}`,
+              description: it.description?.trim() || "",
+              subItems: Array.isArray(it.subItems)
+                ? it.subItems.map((s) => s.trim()).filter(Boolean)
+                : [],
+            }))
+          : DEFAULT_SITE_SETTINGS.tourDetails.itinerary,
+      pickupTime:
+        partial.tourDetails?.pickupTime?.trim() ||
+        DEFAULT_SITE_SETTINGS.tourDetails.pickupTime,
+      dropOffTime:
+        partial.tourDetails?.dropOffTime?.trim() ||
+        DEFAULT_SITE_SETTINGS.tourDetails.dropOffTime,
+      thingsToBring:
+        Array.isArray(partial.tourDetails?.thingsToBring) &&
+        partial.tourDetails.thingsToBring.length > 0
+          ? partial.tourDetails.thingsToBring
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : DEFAULT_SITE_SETTINGS.tourDetails.thingsToBring,
+      inclusions:
+        Array.isArray(partial.tourDetails?.inclusions) &&
+        partial.tourDetails.inclusions.length > 0
+          ? partial.tourDetails.inclusions.map((s) => s.trim()).filter(Boolean)
+          : DEFAULT_SITE_SETTINGS.tourDetails.inclusions,
+      exclusions:
+        Array.isArray(partial.tourDetails?.exclusions) &&
+        partial.tourDetails.exclusions.length > 0
+          ? partial.tourDetails.exclusions.map((s) => s.trim()).filter(Boolean)
+          : DEFAULT_SITE_SETTINGS.tourDetails.exclusions,
+      additionalInfo:
+        Array.isArray(partial.tourDetails?.additionalInfo) &&
+        partial.tourDetails.additionalInfo.length > 0
+          ? partial.tourDetails.additionalInfo
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : DEFAULT_SITE_SETTINGS.tourDetails.additionalInfo,
+    },
   };
 }
 
@@ -122,6 +181,7 @@ export async function saveSiteSettings(
     contact: { ...current.contact, ...(next.contact || {}) },
     social: { ...current.social, ...(next.social || {}) },
     banners: { ...current.banners, ...(next.banners || {}) },
+    tourDetails: { ...current.tourDetails, ...(next.tourDetails || {}) },
   });
   await fs.writeFile(SETTINGS_FILE, JSON.stringify(merged, null, 2), "utf8");
   return merged;

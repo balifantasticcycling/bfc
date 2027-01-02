@@ -11,13 +11,15 @@ import {
 } from "@/lib/settingsTypes";
 import { ImageUploadField } from "./ImageUploadField";
 import { Logo } from "./Logo";
+import { TourPackagesAdmin } from "./TourPackagesAdmin";
+import { VideoUploadField } from "./VideoUploadField";
 
 type AdminDashboardProps = {
   initialSettings: SiteSettings;
   username: string;
 };
 
-type TabKey = "general" | "hero" | "highlights" | "gallery" | "banners";
+type TabKey = "general" | "hero" | "highlights" | "tours" | "gallery" | "banners";
 
 type TabConfig = {
   key: TabKey;
@@ -59,9 +61,19 @@ const TABS: TabConfig[] = [
     ),
   },
   {
+    key: "tours",
+    label: "Tour Packages",
+    description: "Harga, area, itinerary & fasilitas",
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    ),
+  },
+  {
     key: "gallery",
     label: "Gallery",
-    description: "Grid foto & lightbox",
+    description: "Grid foto, lightbox & video",
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -194,6 +206,7 @@ export function AdminDashboard({
   function getTabCount(key: TabKey): number | null {
     if (key === "hero") return settings.heroSlides.length;
     if (key === "highlights") return settings.tourHighlights.length;
+    if (key === "tours") return settings.tourPackages.length;
     if (key === "gallery") return settings.galleryImages.length;
     if (key === "banners") return 3;
     return null;
@@ -1158,9 +1171,39 @@ export function AdminDashboard({
             </div>
           )}
 
-          {/* TAB 4: Photo Gallery */}
+          {/* TAB: Tour Packages */}
+          {activeTab === "tours" && (
+            <TourPackagesAdmin
+              settings={settings}
+              updateSettings={updateSettings}
+            />
+          )}
+
+          {/* TAB 4: Photo Gallery & Video */}
           {activeTab === "gallery" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div className="space-y-6">
+              {/* Adventure Video Card */}
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+                <div className="pb-4 mb-5 border-b border-gray-100">
+                  <h3 className="text-base font-bold text-gray-900">
+                    Video Watch Our Adventure
+                  </h3>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Upload atau ganti video vertikal (9:16) yang tampil di bawah galeri foto pada halaman /photo-gallery.
+                  </p>
+                </div>
+                <VideoUploadField
+                  value={settings.adventureVideoUrl || ""}
+                  onChange={(url) =>
+                    updateSettings((prev) => ({
+                      ...prev,
+                      adventureVideoUrl: url.trim() || null,
+                    }))
+                  }
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {settings.galleryImages.map((img, idx) => (
                 <div
                   key={img.id}
@@ -1282,6 +1325,7 @@ export function AdminDashboard({
                   />
                 </div>
               ))}
+              </div>
             </div>
           )}
 
