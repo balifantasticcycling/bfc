@@ -1,9 +1,15 @@
+import { put } from "@vercel/blob";
 import crypto from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
 import { getSessionFromCookies } from "@/lib/auth";
-import { UPLOADS_DIR } from "@/lib/settingsStore";
+import {
+  UPLOADS_DIR,
+  VERCEL_BLOB_MISSING_MESSAGE,
+  isBlobEnabled,
+  isVercelReadOnlyWithoutBlob,
+} from "@/lib/settingsStore";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 
@@ -18,12 +24,28 @@ const ALLOWED_TYPES: Record<string, string> = {
   "image/vnd.microsoft.icon": ".ico",
 };
 
+const CONTENT_TYPE_BY_EXT: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+};
+
 export async function POST(request: Request) {
   const session = getSessionFromCookies();
   if (!session) {
     return NextResponse.json(
       { error: "Akses ditolak. Silakan login sebagai admin." },
       { status: 401 }
+    );
+  }
+
+  if (isVercelReadOnlyWithoutBlob()) {
+    return NextResponse.json(
+      { error: VERCEL_BLOB_MISSING_MESSAGE },
+      { status: 503 }
     );
   }
 
@@ -61,19 +83,35 @@ export async function POST(request: Request) {
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
+    const filename = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`;
+
+    if (isBlobEnabled()) {
+      const blob = await put(`uploads/${filename}`, buffer, {
+        access: "public",
+        contentType: file.type || CONTENT_TYPE_BY_EXT[ext] || "image/jpeg",
+        addRandomSuffix: false,
+      });
+
+      return NextResponse.json({
+        ok: true,
+        url: blob.url,
+        filename,
+        storage: "vercel-blob",
+      });
+    }
 
     await fs.mkdir(UPLOADS_DIR, { recursive: true });
-    const filename = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`;
     const fullPath = path.join(UPLOADS_DIR, filename);
-
     await fs.writeFile(fullPath, buffer);
 
     return NextResponse.json({
       ok: true,
       url: `/api/uploads/${filename}`,
       filename,
+      storage: "local",
     });
-  } catch {
+  } catch (err) {
+    console.error("POST /api/upload error:", err);
     return NextResponse.json(
       { error: "Gagal mengunggah file gambar." },
       { status: 500 }

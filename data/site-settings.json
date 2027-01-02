@@ -25,29 +25,29 @@
   "heroSlides": [
     {
       "id": "hero-1",
-      "src": "/background1.jpg",
+      "src": "/api/uploads/1798874939530-a7e47b3e.jpg",
       "alt": "Cycling Tour Bali - Slide 1"
     },
     {
       "id": "hero-2",
-      "src": "/background2.jpg",
+      "src": "/api/uploads/1798875006277-8bc184e9.jpg",
       "alt": "Cycling Tour Bali - Slide 2"
     },
     {
       "id": "hero-3",
-      "src": "/background3.jpg",
+      "src": "/api/uploads/1798875014104-35f5e8ff.jpg",
       "alt": "Cycling Tour Bali - Slide 3"
     },
     {
       "id": "hero-4",
-      "src": "/background4.jpg",
+      "src": "/api/uploads/1798875019713-9ad6c16b.jpg",
       "alt": "Cycling Tour Bali - Slide 4"
     }
   ],
   "tourHighlights": [
     {
       "id": "hl-1",
-      "image": "/photo1.jpg",
+      "image": "/api/uploads/1798875053560-c4bac4e4.jpg",
       "title": "Mount Batur View",
       "description": "Breathtaking views of Mount Batur while cycling.",
       "delay": 400

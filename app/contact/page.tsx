@@ -1,16 +1,41 @@
 import type { Metadata } from "next";
 import { SocialIcons } from "@/components/SocialIcons";
 import { getSiteSettings } from "@/lib/settingsStore";
-import { SITE_NAME, SITE_URL } from "@/lib/siteData";
+import { SITE_URL } from "@/lib/siteData";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: `${SITE_NAME} - Contact Us`,
-  description:
-    "Reach out to Bali Fantastic Cycling for inquiries or bookings in Tampaksiring, Bali.",
-  alternates: { canonical: "/contact" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const title = `Contact & Booking via WhatsApp | ${settings.siteName}`;
+  const description = `Book your Bali cycling adventure easily via WhatsApp (${settings.contact.phoneDisplay}). Located at ${settings.contact.address}. Daily pickups available.`;
+  const previewImg = settings.heroSlides[0]?.src || "/background1.jpg";
+
+  return {
+    title,
+    description,
+    keywords: [
+      "book Bali cycling tour",
+      "Bali Fantastic Cycling WhatsApp",
+      "cycling tour Tampaksiring contact",
+      "Ubud bike tour booking",
+    ],
+    alternates: { canonical: "/contact" },
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_URL}/contact`,
+      type: "website",
+      images: [previewImg],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [previewImg],
+    },
+  };
+}
 
 const breadcrumbJsonLd = {
   "@context": "https://schema.org",
@@ -29,11 +54,42 @@ const breadcrumbJsonLd = {
 export default async function ContactPage() {
   const settings = await getSiteSettings();
 
+  const localBusinessJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: settings.siteName,
+    url: `${SITE_URL}/contact`,
+    telephone: settings.contact.phoneSchema,
+    email: settings.contact.email,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: settings.contact.address,
+      postalCode: settings.contact.postalCode,
+      addressLocality: "Gianyar, Bali",
+      addressCountry: "ID",
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: settings.contact.phoneSchema,
+      contactType: "reservations",
+      availableLanguage: ["English", "Indonesian"],
+    },
+    sameAs: [
+      settings.social.tripadvisor,
+      settings.social.instagram,
+      settings.social.tiktok,
+    ],
+  };
+
   return (
     <main className="flex flex-col flex-1 bg-gray-100">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
       />
 
       <section className="container mx-auto py-16 px-4 md:px-14 bg-white">

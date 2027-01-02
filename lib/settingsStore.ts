@@ -1,3 +1,4 @@
+import { list, put } from "@vercel/blob";
 import { promises as fs } from "fs";
 import path from "path";
 import {
@@ -8,7 +9,26 @@ import {
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const SETTINGS_FILE = path.join(DATA_DIR, "site-settings.json");
+const BLOB_SETTINGS_PATH = "config/site-settings.json";
 export const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
+
+export class StorageConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "StorageConfigError";
+  }
+}
+
+export function isBlobEnabled(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+}
+
+export function isVercelReadOnlyWithoutBlob(): boolean {
+  return process.env.VERCEL === "1" && !isBlobEnabled();
+}
+
+export const VERCEL_BLOB_MISSING_MESSAGE =
+  "Penyimpanan belum terhubung di Vercel. Buka Dashboard Vercel → Storage → Create Blob (Gratis), hubungkan ke project ini agar BLOB_READ_WRITE_TOKEN otomatis aktif, lalu Redeploy.";
 
 async function ensureDir(dir: string) {
   await fs.mkdir(dir, { recursive: true });
@@ -160,7 +180,7 @@ function mergeWithDefaults(partial: Partial<SiteSettings>): SiteSettings {
   };
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+async function readLocalSettings(): Promise<SiteSettings> {
   try {
     const raw = await fs.readFile(SETTINGS_FILE, "utf8");
     const parsed = JSON.parse(raw) as Partial<SiteSettings>;
@@ -170,10 +190,34 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   }
 }
 
+export async function getSiteSettings(): Promise<SiteSettings> {
+  if (isBlobEnabled()) {
+    try {
+      const { blobs } = await list({
+        prefix: BLOB_SETTINGS_PATH,
+        limit: 5,
+      });
+      const target = blobs.find((b) => b.pathname === BLOB_SETTINGS_PATH);
+      if (target?.url) {
+        const res = await fetch(`${target.url}?t=${Date.now()}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const parsed = (await res.json()) as Partial<SiteSettings>;
+          return mergeWithDefaults(parsed);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to read settings from Vercel Blob:", err);
+    }
+  }
+
+  return readLocalSettings();
+}
+
 export async function saveSiteSettings(
   next: Partial<SiteSettings>
 ): Promise<SiteSettings> {
-  await ensureDir(DATA_DIR);
   const current = await getSiteSettings();
   const merged = mergeWithDefaults({
     ...current,
@@ -183,6 +227,22 @@ export async function saveSiteSettings(
     banners: { ...current.banners, ...(next.banners || {}) },
     tourDetails: { ...current.tourDetails, ...(next.tourDetails || {}) },
   });
+
+  if (isBlobEnabled()) {
+    await put(BLOB_SETTINGS_PATH, JSON.stringify(merged, null, 2), {
+      access: "public",
+      contentType: "application/json",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+    });
+    return merged;
+  }
+
+  if (isVercelReadOnlyWithoutBlob()) {
+    throw new StorageConfigError(VERCEL_BLOB_MISSING_MESSAGE);
+  }
+
+  await ensureDir(DATA_DIR);
   await fs.writeFile(SETTINGS_FILE, JSON.stringify(merged, null, 2), "utf8");
   return merged;
 }

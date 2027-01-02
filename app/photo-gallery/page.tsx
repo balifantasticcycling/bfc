@@ -4,16 +4,43 @@ import { AosInit } from "@/components/AosInit";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { VideoShowcase } from "@/components/VideoShowcase";
 import { getSiteSettings } from "@/lib/settingsStore";
-import { SITE_NAME, SITE_URL } from "@/lib/siteData";
+import { SITE_URL } from "@/lib/siteData";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: `${SITE_NAME} - Photo Gallery`,
-  description:
-    "Explore our moments captured through the lens during Bali Fantastic Cycling tours.",
-  alternates: { canonical: "/photo-gallery" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const title = `Photo & Video Gallery | ${settings.siteName} Tours`;
+  const description =
+    "See real moments from our guided Bali cycling tours: Mount Batur views, lush rice terraces, local school visits, village temples & traditional Balinese lunch.";
+  const previewImg =
+    settings.galleryImages[0]?.src || settings.heroSlides[0]?.src || "/background1.jpg";
+
+  return {
+    title,
+    description,
+    keywords: [
+      "Bali cycling tour photos",
+      "Ubud bike tour gallery",
+      "Mount Batur cycling photos",
+      "Tampaksiring rice field cycling",
+    ],
+    alternates: { canonical: "/photo-gallery" },
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_URL}/photo-gallery`,
+      type: "website",
+      images: [previewImg],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [previewImg],
+    },
+  };
+}
 
 const breadcrumbJsonLd = {
   "@context": "https://schema.org",

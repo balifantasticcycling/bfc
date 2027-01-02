@@ -3,16 +3,40 @@ import Image from "next/image";
 import Link from "next/link";
 import { AosInit } from "@/components/AosInit";
 import { getSiteSettings } from "@/lib/settingsStore";
-import { SITE_NAME, SITE_URL } from "@/lib/siteData";
+import { SITE_URL } from "@/lib/siteData";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: `${SITE_NAME} - About Us`,
-  description:
-    "Discover our mission and passion for cycling tours in Tampaksiring, Bali, supporting local young Balinese talents.",
-  alternates: { canonical: "/about" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const title = `About Us | Local Community Cycling Tours in Tampaksiring, Bali`;
+  const description = `Learn how ${settings.siteName} empowers local young Balinese talents through authentic, eco-friendly downhill cycling tours in Tampaksiring, Bali.`;
+
+  return {
+    title,
+    description,
+    keywords: [
+      "about Bali Fantastic Cycling",
+      "eco-friendly cycling tour Bali",
+      "local community tour Tampaksiring",
+      "sustainable tourism Ubud",
+    ],
+    alternates: { canonical: "/about" },
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_URL}/about`,
+      type: "website",
+      images: [settings.banners.aboutHero],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [settings.banners.aboutHero],
+    },
+  };
+}
 
 const breadcrumbJsonLd = {
   "@context": "https://schema.org",

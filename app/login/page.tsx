@@ -9,6 +9,10 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Admin Login - Bali Fantastic Cycling",
   description: "Halaman login administrator Bali Fantastic Cycling.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function LoginPage() {

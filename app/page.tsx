@@ -10,19 +10,42 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const settings = await getSiteSettings();
 
+  const firstHeroSrc = settings.heroSlides[0]?.src || "/background1.jpg";
+  const heroImageAbs = firstHeroSrc.startsWith("http")
+    ? firstHeroSrc
+    : `${SITE_URL}${firstHeroSrc}`;
+
   const touristAttractionJsonLd = {
     "@context": "https://schema.org",
     "@type": "TouristAttraction",
     name: settings.siteName,
     description:
-      "Explore Bali’s breathtaking landscapes with guided cycling tours through rice fields, villages, and scenic routes.",
+      "Scenic downhill cycling tour from Kintamani through Tampaksiring rice fields, traditional Balinese temples, local school visits, and authentic Indonesian lunch.",
     url: SITE_URL,
-    image: `${SITE_URL}${settings.heroSlides[0]?.src || "/background1.jpg"}`,
+    image: heroImageAbs,
+    priceRange: "IDR 550,000 - IDR 750,000",
+    hasMap:
+      "https://www.google.com/maps/search/?api=1&query=-8.4401526,115.3069254",
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: -8.4401526,
+      longitude: 115.3069254,
+    },
+    areaServed: [
+      "Ubud",
+      "Tampaksiring",
+      "Kintamani",
+      "Sanur",
+      "Kuta",
+      "Legian",
+      "Seminyak",
+      "Nusa Dua",
+    ],
     address: {
       "@type": "PostalAddress",
       streetAddress: settings.contact.address,
       postalCode: settings.contact.postalCode,
-      addressLocality: "Bali",
+      addressLocality: "Gianyar, Bali",
       addressCountry: "ID",
     },
     telephone: settings.contact.phoneSchema,

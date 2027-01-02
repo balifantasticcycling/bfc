@@ -3,16 +3,43 @@ import Image from "next/image";
 import { AosInit } from "@/components/AosInit";
 import { getSiteSettings } from "@/lib/settingsStore";
 import { buildWhatsappBookingUrl } from "@/lib/settingsTypes";
-import { SITE_NAME, SITE_URL } from "@/lib/siteData";
+import { SITE_URL } from "@/lib/siteData";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: `${SITE_NAME} - Tour Packages & Pricing`,
-  description:
-    "Discover Bali's beauty with our tailored cycling tour packages. Includes hotel pickup, guide, bicycle, helmet, and Indonesian lunch.",
-  alternates: { canonical: "/tours" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const title = `Cycling Tour Packages & Prices in Bali | ${settings.siteName}`;
+  const description =
+    "Check Bali cycling tour packages starting from IDR 550k/pax with hotel pickup (Ubud, Sanur, Kuta, Seminyak, Nusa Dua), pro guide, bike, helmet & Indonesian lunch.";
+
+  return {
+    title,
+    description,
+    keywords: [
+      "Bali cycling tour price",
+      "Ubud cycling tour package",
+      "Kintamani downhill bike tour cost",
+      "Bali cycling tour pickup Sanur",
+      "Bali cycling tour pickup Seminyak",
+      "Bali cycling tour pickup Nusa Dua",
+    ],
+    alternates: { canonical: "/tours" },
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_URL}/tours`,
+      type: "website",
+      images: [settings.banners.toursHero],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [settings.banners.toursHero],
+    },
+  };
+}
 
 const breadcrumbJsonLd = {
   "@context": "https://schema.org",
@@ -32,6 +59,42 @@ export default async function ToursPage() {
   const settings = await getSiteSettings();
   const { tourPackages, tourDetails } = settings;
 
+  const touristTripJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name: `${settings.siteName} Downhill Cycling Tour`,
+    description:
+      "Guided downhill bicycle tour from Kintamani through rice fields, village temples, local school visit, and Indonesian lunch.",
+    url: `${SITE_URL}/tours`,
+    provider: {
+      "@type": "LocalBusiness",
+      name: settings.siteName,
+      telephone: settings.contact.phoneSchema,
+      url: SITE_URL,
+    },
+    offers: tourPackages.map((pkg) => {
+      const numericMatch = pkg.price.replace(/[^\d]/g, "");
+      const priceValue = numericMatch
+        ? String(
+            pkg.price.toLowerCase().includes("k")
+              ? parseInt(numericMatch, 10) * 1000
+              : parseInt(numericMatch, 10)
+          )
+        : undefined;
+
+      return {
+        "@type": "Offer",
+        name: `${pkg.price} — ${pkg.area}`,
+        description: pkg.minimum || undefined,
+        ...(priceValue
+          ? { price: priceValue, priceCurrency: "IDR" }
+          : {}),
+        availability: "https://schema.org/InStock",
+        url: `${SITE_URL}/tours`,
+      };
+    }),
+  };
+
   return (
     <main className="flex flex-col flex-1 bg-gray-100">
       <AosInit duration={600} delay={200} />
@@ -39,6 +102,10 @@ export default async function ToursPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(touristTripJsonLd) }}
       />
 
       {/* Section 1: Hero Banner */}

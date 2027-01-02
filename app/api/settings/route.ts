@@ -1,7 +1,11 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getSessionFromCookies } from "@/lib/auth";
-import { getSiteSettings, saveSiteSettings } from "@/lib/settingsStore";
+import {
+  StorageConfigError,
+  getSiteSettings,
+  saveSiteSettings,
+} from "@/lib/settingsStore";
 import type { SiteSettings } from "@/lib/settingsTypes";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +36,11 @@ export async function PUT(request: Request) {
     revalidatePath("/about");
 
     return NextResponse.json({ ok: true, settings: saved });
-  } catch {
+  } catch (err) {
+    if (err instanceof StorageConfigError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
+    console.error("PUT /api/settings error:", err);
     return NextResponse.json(
       { error: "Gagal menyimpan pengaturan." },
       { status: 500 }

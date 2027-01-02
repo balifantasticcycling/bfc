@@ -1,9 +1,15 @@
+import { put } from "@vercel/blob";
 import crypto from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
 import { getSessionFromCookies } from "@/lib/auth";
-import { UPLOADS_DIR } from "@/lib/settingsStore";
+import {
+  UPLOADS_DIR,
+  VERCEL_BLOB_MISSING_MESSAGE,
+  isBlobEnabled,
+  isVercelReadOnlyWithoutBlob,
+} from "@/lib/settingsStore";
 
 const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100 MB
 
@@ -14,6 +20,13 @@ const ALLOWED_VIDEO_TYPES: Record<string, string> = {
   "video/ogg": ".ogg",
 };
 
+const CONTENT_TYPE_BY_EXT: Record<string, string> = {
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".mov": "video/quicktime",
+  ".ogg": "video/ogg",
+};
+
 const ALLOWED_EXTENSIONS = new Set([".mp4", ".webm", ".mov", ".ogg"]);
 
 export async function POST(request: Request) {
@@ -22,6 +35,13 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Akses ditolak. Silakan login sebagai admin." },
       { status: 401 }
+    );
+  }
+
+  if (isVercelReadOnlyWithoutBlob()) {
+    return NextResponse.json(
+      { error: VERCEL_BLOB_MISSING_MESSAGE },
+      { status: 503 }
     );
   }
 
@@ -63,11 +83,26 @@ export async function POST(request: Request) {
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
+    const filename = `video-${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`;
+
+    if (isBlobEnabled()) {
+      const blob = await put(`uploads/${filename}`, buffer, {
+        access: "public",
+        contentType: file.type || CONTENT_TYPE_BY_EXT[ext] || "video/mp4",
+        addRandomSuffix: false,
+      });
+
+      return NextResponse.json({
+        ok: true,
+        url: blob.url,
+        filename,
+        size: file.size,
+        storage: "vercel-blob",
+      });
+    }
 
     await fs.mkdir(UPLOADS_DIR, { recursive: true });
-    const filename = `video-${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`;
     const fullPath = path.join(UPLOADS_DIR, filename);
-
     await fs.writeFile(fullPath, buffer);
 
     return NextResponse.json({
@@ -75,8 +110,10 @@ export async function POST(request: Request) {
       url: `/api/uploads/${filename}`,
       filename,
       size: file.size,
+      storage: "local",
     });
-  } catch {
+  } catch (err) {
+    console.error("POST /api/upload-video error:", err);
     return NextResponse.json(
       { error: "Gagal mengunggah file video." },
       { status: 500 }

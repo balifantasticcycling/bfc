@@ -4,7 +4,7 @@ import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { getSiteSettings } from "@/lib/settingsStore";
-import { SITE_DESCRIPTION, SITE_URL } from "@/lib/siteData";
+import { SITE_URL } from "@/lib/siteData";
 
 export const dynamic = "force-dynamic";
 
@@ -18,13 +18,38 @@ const quicksand = Quicksand({
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const favicon = settings.faviconUrl || "/default-favicon.svg";
+  const heroImage = settings.heroSlides[0]?.src || "/background1.jpg";
+  const title = `${settings.siteName} | Ubud & Kintamani Downhill Bike Tour`;
+  const description = `Join ${settings.siteName} for a scenic downhill bike tour from Kintamani through Tampaksiring rice fields, temples & villages. Pickup, guide & lunch included!`;
 
   return {
     metadataBase: new URL(SITE_URL),
-    title: `${settings.siteName} - Best Cycling Tours in Bali`,
-    description: SITE_DESCRIPTION,
+    title,
+    description,
+    keywords: [
+      "Bali cycling tour",
+      "Ubud cycling tour",
+      "Kintamani downhill cycling",
+      settings.siteName,
+      "Tampaksiring cycling tour",
+      "Bali rice field bike tour",
+      "Bali village cycling experience",
+      "best cycling tour in Bali",
+      "Mount Batur downhill bike tour",
+    ],
     alternates: {
       canonical: "/",
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
     icons: {
       icon: [{ url: favicon }],
@@ -32,13 +57,32 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: [{ url: favicon }],
     },
     openGraph: {
-      title: `${settings.siteName} - Best Cycling Tours in Bali`,
-      description: SITE_DESCRIPTION,
+      title,
+      description,
       url: SITE_URL,
       siteName: settings.siteName,
+      locale: "en_US",
       type: "website",
-      images: [settings.heroSlides[0]?.src || "/background1.jpg"],
+      images: [
+        {
+          url: heroImage,
+          alt: `${settings.siteName} - Downhill cycling tour in Bali`,
+        },
+      ],
     },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [heroImage],
+    },
+    ...(process.env.GOOGLE_SITE_VERIFICATION
+      ? {
+          verification: {
+            google: process.env.GOOGLE_SITE_VERIFICATION,
+          },
+        }
+      : {}),
   };
 }
 
