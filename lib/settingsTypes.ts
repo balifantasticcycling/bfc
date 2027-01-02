@@ -45,6 +45,20 @@ export type TourDetails = {
   additionalInfo: string[];
 };
 
+export type BlogPost = {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  coverImage: string;
+  category: string;
+  author: string;
+  publishedAt: string;
+  readTime: string;
+  published: boolean;
+};
+
 export type SiteSettings = {
   siteName: string;
   logoUrl: string | null;
@@ -74,6 +88,7 @@ export type SiteSettings = {
   galleryImages: GalleryItem[];
   tourPackages: TourPackageItem[];
   tourDetails: TourDetails;
+  blogPosts: BlogPost[];
 };
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -335,7 +350,103 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       "Please inform us of any dietary restrictions in advance.",
     ],
   },
+  blogPosts: [
+    {
+      id: "blog-1",
+      slug: "kintamani-to-ubud-downhill-cycling-guide",
+      title: "Complete Guide to Kintamani to Ubud Downhill Cycling Tour",
+      excerpt:
+        "Everything you need to know about Bali's favorite downhill bike route from Mount Batur views down through Tampaksiring rice terraces and quiet villages.",
+      content: `Cycling downhill from the cool highlands of Kintamani toward Tampaksiring and Ubud is one of the most memorable ways to experience the real Bali away from busy tourist roads.
+
+## Why Choose a Downhill Cycling Route?
+Unlike steep mountain climbs, the route from Kintamani slopes gently downward. Almost anyone with basic biking comfort — families, beginners, and casual riders — can enjoy the scenery without getting exhausted.
+
+## Highlights You Will See Along the Way
+- Panoramic morning views of Mount Batur and the caldera before your ride begins
+- Friendly visits to a local Balinese elementary school and traditional family compound
+- Quiet village temples framed by mossy volcanic stone carvings
+- Emerald green rice paddies where local farmers tend the traditional subak irrigation system
+
+## Best Time to Go
+Morning pickups between 7:30 AM and 8:00 AM give you cool mountain air, soft sunlight for photography, and a relaxed pace that ends with a warm Indonesian lunch before the afternoon heat.
+
+## Ready to Ride?
+Bring light athletic clothes, sunscreen, and a sense of curiosity — our local Balinese guides take care of bicycles, helmets, hotel transfers, and lunch.`,
+      coverImage: "/background3.jpg",
+      category: "Route Guide",
+      author: "Bali Fantastic Cycling Team",
+      publishedAt: "2027-01-01",
+      readTime: "4 min read",
+      published: true,
+    },
+    {
+      id: "blog-2",
+      slug: "what-to-wear-and-pack-for-bali-cycling-tour",
+      title: "What to Wear and Pack for a Cycling Tour in Bali",
+      excerpt:
+        "Simple packing tips so you stay cool, sun-protected, and comfortable throughout your countryside cycling adventure in Bali.",
+      content: `Preparing for a half-day cycling tour in Bali is simple. With a few thoughtful items, you can focus completely on the scenery, village stories, and great photos.
+
+## Comfortable Cycling Clothing
+Choose breathable shirts and lightweight shorts or athletic leggings. Because the ride starts in the cooler Kintamani highlands and finishes in warmer valley air, light layers work wonderfully.
+
+## Footwear Matters
+Closed-toe sneakers or athletic shoes give you the safest grip on pedals and uneven village paths. Avoid loose flip-flops while cycling.
+
+## Essential Items to Bring
+- High-SPF sunscreen applied before starting the ride
+- Sunglasses and a hat for midday sun protection
+- A small backpack or sling bag for your phone, wallet, and camera
+- Extra cash if you wish to buy local snacks, coffee, or small souvenirs
+
+## What We Provide
+You do not need to carry bulky gear. Every Bali Fantastic Cycling tour includes well-maintained bicycles, safety helmets, hotel pickup and drop-off, an experienced local guide, and a freshly prepared Indonesian lunch.`,
+      coverImage: "/background1.jpg",
+      category: "Cycling Tips",
+      author: "Bali Fantastic Cycling Team",
+      publishedAt: "2026-12-20",
+      readTime: "3 min read",
+      published: true,
+    },
+    {
+      id: "blog-3",
+      slug: "hidden-gems-tampaksiring-rice-fields-temples",
+      title: "Hidden Gems Along Tampaksiring Rice Fields & Village Temples",
+      excerpt:
+        "Discover the cultural side of Bali on two wheels — from peaceful subak rice fields and local schools to warm hospitality inside traditional family compounds.",
+      content: `Most travelers pass through central Bali by car, missing the quiet back roads where everyday village life unfolds. On a bicycle, every corner of Tampaksiring slows down and invites genuine connection.
+
+## Traditional Balinese Family Compounds
+Stopping inside a local home reveals how Balinese architecture reflects harmony between family, ancestors, and nature. Each courtyard holds its own family shrine, living pavilions, and garden offerings.
+
+## Meeting Local Students
+One of the most heartwarming moments on the route is visiting a rural village school. Greeting cheerful students and learning how local communities support education leaves lasting memories for guests of all ages.
+
+## Peace Inside Village Temples
+Unlike crowded landmark temples, small village temples sit quietly beneath banyan trees and tropical ferns. Your local guide shares the meaning behind daily canang sari offerings and traditional ceremonies.
+
+## Riding Through Green Rice Terraces
+Finish your ride cruising beside vibrant rice paddies irrigated by Bali's centuries-old subak water system — a timeless landscape best appreciated from the saddle of a bike.`,
+      coverImage: "/photo2.jpg",
+      category: "Culture & Nature",
+      author: "Bali Fantastic Cycling Team",
+      publishedAt: "2026-12-10",
+      readTime: "4 min read",
+      published: true,
+    },
+  ],
 };
+
+export function slugifyTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 export function sanitizeWhatsappNumber(raw: string): string {
   return raw.replace(/[^\d]/g, "");

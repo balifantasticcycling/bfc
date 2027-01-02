@@ -177,6 +177,25 @@ function mergeWithDefaults(partial: Partial<SiteSettings>): SiteSettings {
               .filter(Boolean)
           : DEFAULT_SITE_SETTINGS.tourDetails.additionalInfo,
     },
+    blogPosts: Array.isArray(partial.blogPosts)
+      ? partial.blogPosts.map((post, idx) => ({
+          id: post.id || `blog-${idx + 1}`,
+          slug:
+            post.slug?.trim() ||
+            `cycling-article-${idx + 1}`,
+          title: post.title?.trim() || `Untitled Post ${idx + 1}`,
+          excerpt: post.excerpt?.trim() || "",
+          content: typeof post.content === "string" ? post.content : "",
+          coverImage: post.coverImage?.trim() || "/background1.jpg",
+          category: post.category?.trim() || "Cycling Tips",
+          author: post.author?.trim() || "Bali Fantastic Cycling Team",
+          publishedAt:
+            post.publishedAt?.trim() ||
+            new Date().toISOString().slice(0, 10),
+          readTime: post.readTime?.trim() || "3 min read",
+          published: post.published !== false,
+        }))
+      : DEFAULT_SITE_SETTINGS.blogPosts,
   };
 }
 

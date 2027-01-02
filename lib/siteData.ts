@@ -29,6 +29,7 @@ export const NAV_ITEMS = [
     desktopLabel: "PHOTO GALLERY",
     mobileLabel: "Photo Gallery",
   },
+  { href: "/blog", desktopLabel: "BLOG", mobileLabel: "Blog" },
   { href: "/contact", desktopLabel: "CONTACT", mobileLabel: "Contact" },
   { href: "/about", desktopLabel: "ABOUT", mobileLabel: "About" },
 ];

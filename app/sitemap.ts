@@ -1,10 +1,14 @@
 import type { MetadataRoute } from "next";
+import { getSiteSettings } from "@/lib/settingsStore";
 import { SITE_URL } from "@/lib/siteData";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const settings = await getSiteSettings();
   const lastModified = new Date();
 
-  return [
+  const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: SITE_URL,
       lastModified,
@@ -24,6 +28,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${SITE_URL}/blog`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
       url: `${SITE_URL}/about`,
       lastModified,
       changeFrequency: "monthly",
@@ -36,4 +46,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
   ];
+
+  const blogRoutes: MetadataRoute.Sitemap = settings.blogPosts
+    .filter((post) => post.published)
+    .map((post) => ({
+      url: `${SITE_URL}/blog/${post.slug}`,
+      lastModified: new Date(post.publishedAt || lastModified),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    }));
+
+  return [...staticRoutes, ...blogRoutes];
 }
