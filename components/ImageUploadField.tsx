@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { type ChangeEvent, type DragEvent, useRef, useState } from "react";
+import { convertImageToWebp, formatBytes } from "@/lib/imageToWebp";
 
 type ImageUploadFieldProps = {
   label?: string;
@@ -14,23 +15,17 @@ type ImageUploadFieldProps = {
   hint?: string;
 };
 
-function readImageDimensions(
-  file: File
-): Promise<{ width: number; height: number } | undefined> {
-  return new Promise((resolve) => {
-    const objectUrl = URL.createObjectURL(file);
-    const img = new window.Image();
-    img.onload = () => {
-      const dims = { width: img.naturalWidth, height: img.naturalHeight };
-      URL.revokeObjectURL(objectUrl);
-      resolve(dims);
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve(undefined);
-    };
-    img.src = objectUrl;
-  });
+function formatCompressionNote(
+  converted: boolean,
+  originalSize: number,
+  finalSize: number
+): string | null {
+  if (!converted) return null;
+  if (finalSize < originalSize) {
+    const savedPct = Math.round(((originalSize - finalSize) / originalSize) * 100);
+    return `Otomatis dikonversi ke WebP: ${formatBytes(originalSize)} → ${formatBytes(finalSize)} (-${savedPct}%)`;
+  }
+  return `Otomatis dikonversi ke WebP (${formatBytes(finalSize)})`;
 }
 
 export function ImageUploadField({
@@ -45,6 +40,8 @@ export function ImageUploadField({
 }: ImageUploadFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadStage, setUploadStage] = useState<string>("Mengunggah gambar...");
+  const [compressionInfo, setCompressionInfo] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -52,17 +49,16 @@ export function ImageUploadField({
 
   async function processFile(file: File) {
     setError(null);
+    setCompressionInfo(null);
     setUploading(true);
+    setUploadStage("Mengonversi ke WebP...");
 
     try {
-      const dims =
-        file.type !== "image/svg+xml" &&
-        !file.name.toLowerCase().endsWith(".ico")
-          ? await readImageDimensions(file)
-          : undefined;
+      const result = await convertImageToWebp(file);
+      setUploadStage("Mengunggah gambar...");
 
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", result.file);
 
       const res = await fetch("/api/upload", {
         method: "POST",
@@ -78,7 +74,14 @@ export function ImageUploadField({
       if (!res.ok || !data.url) {
         setError(data.error || "Gagal mengunggah gambar.");
       } else {
-        onChange(data.url, dims);
+        onChange(data.url, result.dimensions);
+        setCompressionInfo(
+          formatCompressionNote(
+            result.converted,
+            result.originalSize,
+            result.finalSize
+          )
+        );
       }
     } catch {
       setError("Koneksi gagal saat mengunggah gambar.");
@@ -224,7 +227,7 @@ export function ImageUploadField({
                 d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
               />
             </svg>
-            <span className="text-xs font-semibold">Mengunggah gambar...</span>
+            <span className="text-xs font-semibold">{uploadStage}</span>
           </div>
         )}
 
@@ -343,6 +346,19 @@ export function ImageUploadField({
               ×
             </button>
           )}
+        </div>
+      )}
+
+      {compressionInfo && (
+        <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-[11px] font-medium text-emerald-800">
+          <span>{compressionInfo}</span>
+          <button
+            type="button"
+            onClick={() => setCompressionInfo(null)}
+            className="font-bold text-emerald-600 hover:text-emerald-900"
+          >
+            ×
+          </button>
         </div>
       )}
 
